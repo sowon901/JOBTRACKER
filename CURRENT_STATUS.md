@@ -65,13 +65,16 @@ DB 용량을 줄이기 위해 논의한 권장 방향:
 - 변경 커밋 `f2d2603`을 `feat/dart-integration` 브랜치에 push했다.
 - DART 조회·캐시 단위 테스트가 통과했다. 전체 테스트에서 `JobtrackerApplicationTests`는 로컬 MySQL `root` 인증 거부로 실패했다.
 - GitHub Actions CodeQL 분석 실행이 성공했다: https://github.com/sowon901/JOBTRACKER/actions/runs/48525110591
-- 현재 브랜치에는 열린 PR이 없다. CodeQL 워크플로는 정적 분석 결과를 게시하며, PR 인라인 코드 리뷰 댓글을 작성하지는 않는다.
+- `feat/dart-integration`에서 `main` 대상으로 PR #2를 열고 보안·품질 검토를 PR 활동에 게시했다: https://github.com/sowon901/JOBTRACKER/pull/2#issuecomment-7584010580
+- 검토 결과 XML 파서의 외부 엔티티 차단은 확인했다. 다만 HTTP 응답 및 ZIP 해제 XML의 크기 제한이 없어 비정상 응답에 의한 메모리 고갈 방어가 필요하다. DART 키가 URL 쿼리로 전달되므로 요청 URL이 로그에 노출되지 않도록 마스킹도 권장한다.
+- CodeQL 분석 결과는 GitHub Security / Code scanning에 게시된다. 자동 워크플로는 PR 인라인 리뷰 댓글을 작성하지 않으며, 검토 요약은 별도 PR 활동 코멘트로 게시했다.
 
 ## 다음 구현 우선순위
 
-1. 사이트별 이용 약관·robots.txt 등 접근 정책을 확인해 수집 허용 출처를 선정한다.
-2. 허용된 출처에 한해 수집 데이터 정규화, 중복 방지, 공고 저장·갱신을 구현한다.
-3. 보관 정책을 정한 뒤 공고 조회와 관심 등록 API를 구현한다.
+1. DART HTTP 응답 및 ZIP 해제 크기 상한을 적용하고 관련 테스트를 추가한다.
+2. 사이트별 이용 약관·robots.txt 등 접근 정책을 확인해 수집 허용 출처를 선정한다.
+3. 허용된 출처에 한해 수집 데이터 정규화, 중복 방지, 공고 저장·갱신을 구현한다.
+4. 보관 정책을 정한 뒤 공고 조회와 관심 등록 API를 구현한다.
 
 ## 검증 상태
 
