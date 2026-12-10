@@ -13,6 +13,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,10 +35,12 @@ public class DartCorpCodeService {
 
     private static final Logger logger = LoggerFactory.getLogger(DartCorpCodeService.class);
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(20);
+    private static final Duration CORP_CODE_CACHE_TTL = Duration.ofHours(24);
 
     private final String apiKey;
     private final String baseUrl;
     private final HttpClient httpClient;
+    private final DartCorpCodeCache corpCodeCache;
 
     /** OpenDART 설정과 HTTP 클라이언트를 초기화한다.
      * @param apiKey OpenDART 인증키
@@ -54,6 +57,8 @@ public class DartCorpCodeService {
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(REQUEST_TIMEOUT)
                 .build();
+        this.corpCodeCache = new DartCorpCodeCache(
+                this::downloadCorpCodes, Clock.systemUTC(), CORP_CODE_CACHE_TTL);
     }
 
     /** ZIP 응답에서 기업 목록을 읽고, 기업명과 정확히 일치하는 기업을 반환한다.
@@ -63,7 +68,7 @@ public class DartCorpCodeService {
      * @throws DartCorpCodeAmbiguousException 같은 이름이 여러 개인 경우
      */
     public DartCorpCode findByCompanyName(String companyName) {
-        return findByCompanyName(downloadCorpCodes(), companyName);
+        return findByCompanyName(corpCodeCache.get(), companyName);
     }
 
     static DartCorpCode findByCompanyName(List<DartCorpCode> corps, String companyName) {
